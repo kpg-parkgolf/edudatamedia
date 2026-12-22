@@ -37,7 +37,7 @@ button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 17px;font-weight:700;background:var(--white);font-size:15px}
 button:hover:not(:disabled){border-color:var(--ink)}
 button:disabled{opacity:.54;cursor:not-allowed}
-.primary{background:var(--accent);color:#160d05;border-color:transparent}
+.primary{background:var(--accent);color:#fff;border-color:transparent}
 .dark{color:#fff;background:var(--ink);border-color:var(--ink)}
 .dark:hover:not(:disabled){background:#383832}
 :focus-visible{outline:3px solid #bd4200;outline-offset:3px}
@@ -86,7 +86,7 @@ details[open]>summary:after{content:'−'}
       <section class="panel">
         <h2>GitHub에서 열기</h2>
         <p>kpg-parkgolf/edudatamedia<br>main 브랜치 · index.html</p>
-        <p id="offline">GitHub 발행은 HTTPS로 접속한 관리자 페이지에서만 사용할 수 있습니다.</p>
+        <p id="offline">GitHub 발행은 https://edudatamedia.com/admin/ 에서만 사용할 수 있습니다.</p>
         <div id="online" hidden>
           <label>GitHub 액세스 토큰<input type="password" id="key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_…"></label>
           <small>이 저장소만 선택한 fine-grained 토큰에 Contents: Read and write 권한을 부여하세요. 토큰은 현재 편집 중에만 메모리에 유지됩니다.</small>
@@ -108,7 +108,7 @@ details[open]>summary:after{content:'−'}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const web = location.protocol === 'https:' && window.self === window.top;
+const web = location.origin === 'https://edudatamedia.com' && window.self === window.top;
 const repo = 'kpg-parkgolf/edudatamedia', branch = 'main', fileName = 'index.html';
 const base = '/repos/' + repo, endpoint = base + '/contents/' + fileName;
 const decoder = new TextDecoder('utf-8', {fatal:true,ignoreBOM:true});
@@ -342,6 +342,7 @@ async function publish(s, signal) {
   check(web && s === session && s.remote && isSha(s.sha) && changed, '저장소 원본과 변경 사항을 먼저 확인하세요.');
   const content = encoder.encode(output(s));
   check(content.length <= 1048576, '1MB를 넘으면 다시 읽을 수 없습니다. 내용을 줄여 주세요.');
+  if ((s.data.biz !== '665-88-02666' || !s.data.company.includes('미디어블룸')) && !confirm('기존 회사명 또는 사업자등록번호와 다릅니다. 미디어블룸의 변경 정보가 맞습니까?')) return;
   if (!confirm(`@${s.user.login} 계정으로 발행할까요?\n\n${repo}\n${branch} / ${fileName}\n원본 SHA: ${s.sha}\n\n저장소의 홈페이지 파일이 변경됩니다.`)) return;
   const {user,file} = await getRemote(s.token,signal);
   check(!signal.aborted && s === session && user.id === s.user.id && file.sha === s.sha, '계정 또는 원본이 달라 발행을 중단했습니다. 편집 내용을 별도로 복사한 뒤 최신 원본을 다시 불러오세요.');
