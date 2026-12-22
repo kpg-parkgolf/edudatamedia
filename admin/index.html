@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>미디어블룸 / 관리자</title>
+<style>
+:root{--paper:#f5f6fe;--ink:#151534;--muted:#595c76;--line:#d9dbef;--accent:#5951ea;--white:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,'Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+header{border-bottom:1px solid var(--line)}
+.wrap{width:min(940px,92%);margin:auto}
+.row,header .wrap,.brand,summary,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header .wrap{min-height:78px}
+.brand{font-weight:850;letter-spacing:-.05em;gap:9px}
+.brand:before{content:'';background:var(--accent);width:17px;height:17px;border-radius:50%;flex:none}
+a{font-size:14px;color:inherit;text-underline-offset:4px}
+main{padding:48px 0 72px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,4vw,42px);line-height:1.28;letter-spacing:-.065em}
+h2{font-size:21px;letter-spacing:-.045em}
+h3{font-size:16px}
+p,small{font-size:14px;color:var(--muted)}
+#start>p,#editor>p,.panel p{margin-top:8px}
+.choices,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.choices{margin-top:30px;align-items:start}
+.panel,details{border:1px solid var(--line);border-radius:18px;background:var(--white)}
+.panel{padding:clamp(18px,3vw,30px);border-top:4px solid var(--ink)}
+.panel:first-child{border-top-color:var(--accent)}
+.panel button,.panel label{width:100%;margin-top:20px}
+.panel small{display:block;margin-top:12px}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 17px;font-weight:700;background:var(--white);font-size:15px}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.54;cursor:not-allowed}
+.primary{background:var(--accent);color:#160d05;border-color:transparent}
+.dark{color:#fff;background:var(--ink);border-color:var(--ink)}
+.dark:hover:not(:disabled){background:#383832}
+:focus-visible{outline:3px solid #bd4200;outline-offset:3px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:650;min-width:0}
+input,textarea{font-size:16px;line-height:1.55;width:100%;min-width:0;padding:11px 13px;border-radius:9px;border:1px solid #cdc9bf;background:#fff;font-weight:400}
+textarea{resize:vertical;min-height:86px}
+#status:not(:empty){padding:13px 17px;margin-bottom:20px;border-radius:10px;background:#eeeae0;border-left:4px solid var(--ink);font-size:15px}
+#status.error{color:#8d2600;border-color:var(--accent);background:#fff0e6}
+#source{font-variant-numeric:tabular-nums}
+.bar{position:sticky;top:0;z-index:2;background:var(--paper);padding:16px 0;flex-wrap:wrap}
+.actions{gap:8px}
+#change{font-size:14px;font-weight:700}
+#change.dirty,.remove{color:#a33000}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+details+details{margin-top:12px}
+summary{padding:20px 24px;cursor:pointer;list-style:none;font-size:19px;font-weight:800;justify-content:flex-start}
+summary::-webkit-details-marker{display:none}
+summary span{color:#ad3a00;font:600 13px/1.5 ui-monospace,monospace}
+summary:after{content:'+';margin-left:auto;font-size:24px;font-weight:400;line-height:1}
+details[open]>summary:after{content:'−'}
+.body{padding:0 24px 24px}
+.group{border-top:1px solid var(--line);padding-top:18px}
+.group+.group,#add{margin-top:22px}
+.group .row{margin-bottom:14px}
+.wide{grid-column:1/-1}
+.remove{font-size:14px;padding:6px 13px;min-height:38px}
+@media(max-width:640px){header .wrap{min-height:66px;flex-wrap:wrap;padding:12px 0;gap:5px}.brand{font-size:15px}.brand:before{width:12px;height:12px}a{font-size:13px}main{padding:30px 0 48px}.grid,.choices{grid-template-columns:minmax(0,1fr);gap:14px}summary{padding:17px}.body{padding:0 16px 18px}.bar{gap:8px;padding:12px 0}.actions{width:100%}.actions button{flex:1;padding:9px}.bar small{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">미디어블룸 / 관리자</div><a href="../index.html">사이트로 돌아가기 ↗</a></div></header>
+<main class="wrap">
+  <noscript>편집하려면 자바스크립트를 허용해 주세요.</noscript>
+  <div id="status" role="status" aria-live="polite"></div>
+  <section id="start">
+    <h1>홈페이지 편집</h1>
+    <p>원본을 불러올 방법을 선택하세요. 두 방식의 편집 내용은 서로 공유되지 않습니다.</p>
+    <div class="choices">
+      <section class="panel">
+        <h2>내 컴퓨터에서 열기</h2>
+        <p>홈페이지의 index.html을 선택하세요. 인터넷 연결 없이 편집하고 새 파일로 내려받습니다.</p>
+        <input id="file" type="file" accept=".html,text/html" hidden>
+        <button id="pick" class="primary" type="button">index.html 선택</button>
+        <small>원본 파일과 GitHub 저장소는 변경되지 않습니다.</small>
+      </section>
+      <section class="panel">
+        <h2>GitHub에서 열기</h2>
+        <p>kpg-parkgolf/edudatamedia<br>main 브랜치 · index.html</p>
+        <p id="offline">GitHub 발행은 HTTPS로 접속한 관리자 페이지에서만 사용할 수 있습니다.</p>
+        <div id="online" hidden>
+          <label>GitHub 액세스 토큰<input type="password" id="key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_…"></label>
+          <small>이 저장소만 선택한 fine-grained 토큰에 Contents: Read and write 권한을 부여하세요. 토큰은 현재 편집 중에만 메모리에 유지됩니다.</small>
+          <button id="connect" class="dark" type="button">저장소 원본 불러오기</button>
+        </div>
+      </section>
+    </div>
+  </section>
+  <section id="editor" hidden>
+    <h1 id="heading"></h1>
+    <p id="source"></p>
+    <div class="row bar">
+      <div><div id="change"></div><small id="hint"></small></div>
+      <div class="actions"><button id="exit" type="button">편집 종료</button><button id="save" class="primary" type="button"></button></div>
+    </div>
+    <fieldset id="fields" aria-label="홈페이지 내용"></fieldset>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const web = location.protocol === 'https:' && window.self === window.top;
+const repo = 'kpg-parkgolf/edudatamedia', branch = 'main', fileName = 'index.html';
+const base = '/repos/' + repo, endpoint = base + '/contents/' + fileName;
+const decoder = new TextDecoder('utf-8', {fatal:true,ignoreBOM:true});
+const encoder = new TextEncoder();
+let session = null, busy = false, changed = false, controller;
+$('online').hidden = !web;
+$('offline').hidden = web;
+
+class EditorError extends Error {}
+function check(ok, message) { if (!ok) throw new EditorError(message); }
+function validData(data) {
+  const strings = (obj, keys) => obj && keys.every(k => typeof obj[k] === 'string');
+  const list = (items, keys, count) => Array.isArray(items) && (count == null || items.length === count) && items.every(item => strings(item, keys));
+  return strings(data, ['company','biz','phone','email','address','ceo','about']) &&
+    list(data.slides, ['title','text'], 3) && list(data.services, ['name','en','text'], 3) &&
+    list(data.notices, ['title','date','text']);
+}
+function readSource(bytes) {
+  let html, data;
+  try { html = decoder.decode(bytes); } catch { throw new EditorError('UTF-8 형식의 파일을 선택하세요.'); }
+  const open = '<script id="site-data" type="application/json">', end = '</' + 'script>';
+  const start = html.indexOf(open), offset = start + open.length, close = html.indexOf(end, offset);
+  check(start >= 0 && start === html.lastIndexOf(open) && close >= 0, 'site-data가 한 곳에 있는 홈페이지 원본이 필요합니다.');
+  try { data = JSON.parse(html.slice(offset, close)); } catch { throw new EditorError('site-data의 JSON 형식이 올바르지 않습니다.'); }
+  check(validData(data), '홈페이지 항목을 확인하세요. 메인 화면과 서비스는 각각 3개여야 합니다.');
+  return {before:html.slice(0, offset), after:html.slice(close), data, original:JSON.stringify(data)};
+}
+function output(s) {
+  check(validData(s.data), '저장할 데이터 형식이 올바르지 않습니다.');
+  const {company,biz,notices} = s.data;
+  check(company.trim(), '회사 정보에서 회사명을 입력하세요.');
+  check(/^\d{3}-\d{2}-\d{5}$/.test(biz), '사업자등록번호를 000-00-00000 형식으로 입력하세요.');
+  notices.forEach(({title,date,text}, i) => {
+    check(title.trim() && date.trim() && text.trim(), `공지 ${i+1}의 제목, 게시일, 내용을 모두 입력하세요.`);
+    const day = new Date(date + 'T00:00:00Z');
+    check(/^\d{4}-\d{2}-\d{2}$/.test(date) && day.getUTCFullYear() > 0 && day.toISOString().slice(0,10) === date, `공지 ${i+1}의 게시일을 올바른 날짜로 입력하세요.`);
+  });
+  return s.before + JSON.stringify(s.data).replace(/</g, '\\u003c') + s.after;
+}
+function message(text = '', error = false) {
+  $('status').textContent = text;
+  $('status').classList.toggle('error', error);
+  if (text) $('status').scrollIntoView({block:'nearest'});
+}
+function sync() {
+  changed = !!session && JSON.stringify(session.data) !== session.original;
+  $('fields').disabled = busy;
+  for (const id of ['pick','file','connect','key','exit']) $(id).disabled = busy;
+  $('save').disabled = busy || !session || (session.remote && !changed);
+  if (!session) return;
+  $('change').classList.toggle('dirty', changed);
+  $('change').textContent = busy ? '처리 중입니다…' : changed ? '저장하지 않은 변경 사항' : '변경 사항 없음';
+  $('source').textContent = session.remote ? `${repo} · ${branch} / ${fileName} · @${session.user.login} · SHA ${session.sha.slice(0,10)}` : '내 컴퓨터 / index.html';
+}
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  controller = new AbortController();
+  const signal = controller.signal;
+  message(); sync();
+  try { await action(signal); }
+  catch (err) {
+    if (!signal.aborted) message(err instanceof EditorError ? err.message : '작업을 완료하지 못했습니다. 연결과 파일을 확인하세요.', true);
+  } finally {
+    if (controller?.signal === signal) { busy = false; controller = null; sync(); }
+  }
+}
+function element(parent, tag, text, css) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (css) node.className = css;
+  parent.append(node);
+  return node;
+}
+function section(num, title, open = false) {
+  const box = element($('fields'), 'details');
+  box.open = open;
+  const head = element(box, 'summary');
+  element(head, 'span', '0' + num);
+  head.append(title);
+  return element(box, 'div', null, 'body');
+}
+function grid(parent, obj, specs) {
+  const box = element(parent, 'div', null, 'grid');
+  for (const [key, name, rows] of specs) {
+    const label = element(box, 'label', name, rows ? 'wide' : '');
+    const control = element(label, rows ? 'textarea' : 'input');
+    if (rows) control.rows = rows;
+    if (key === 'date') { control.type = 'date'; control.value = obj[key]; if (control.value !== obj[key]) control.type = 'text'; }
+    control.value = obj[key];
+    control.addEventListener('input', () => { obj[key] = control.value; message(); sync(); });
+  }
+}
+function group(parent, title, obj, specs) {
+  const box = element(parent,'div',null,'group');
+  const row = element(box,'div',null,'row');
+  element(row, 'h3', title);
+  grid(box, obj, specs);
+  return row;
+}
+function render(data) {
+  $('fields').replaceChildren();
+  grid(section(1,'회사 정보',true), data, [['company','회사명 (필수)'],['biz','사업자등록번호 (필수 · 000-00-00000)'],['ceo','대표자'],['phone','전화번호'],['email','이메일'],['address','주소']]);
+  const slides = section(2,'메인 슬라이드');
+  data.slides.forEach((item,i) => group(slides,'슬라이드 ' + (i+1),item,[['title','제목 (줄바꿈 가능)',2],['text','설명',3]]));
+  grid(section(3,'회사 소개'),data,[['about','소개 글',6]]);
+  const services = section(4,'서비스');
+  data.services.forEach((item,i) => group(services,'서비스 ' + (i+1),item,[['name','한글명'],['en','영문명'],['text','설명',4]]));
+  const notices = section(5,'공지사항');
+  element(notices,'p','공지마다 제목, 게시일, 내용을 모두 입력하세요. 새 공지는 맨 위에 추가됩니다.');
+  const list = element(notices,'div');
+  function draw() {
+    list.replaceChildren();
+    if (!data.notices.length) element(list,'p','등록된 공지가 없습니다.');
+    data.notices.forEach((item,i) => {
+      const row = group(list, '공지 ' + (i+1), item, [['title','제목'],['date','게시일'],['text','내용',5]]);
+      const remove = element(row,'button','삭제','remove');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `공지 ${i+1} 삭제`);
+      remove.onclick = () => {
+        if (!confirm(`공지 ${i+1}을 삭제할까요?`)) return;
+        data.notices.splice(i,1); draw(); message(); sync();
+      };
+    });
+  }
+  draw();
+  const add = element(notices,'button','+ 공지 추가');
+  add.type = 'button'; add.id = 'add';
+  add.onclick = () => {
+    const today = new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+    data.notices.unshift({title:'',date:today,text:''});
+    draw(); message(); sync(); list.querySelector('input').focus();
+  };
+}
+function begin(s) {
+  render(s.data);
+  session = s;
+  $('start').hidden = true;
+  $('editor').hidden = false;
+  $('heading').textContent = s.remote ? 'GitHub 원본 편집' : '로컬 파일 편집';
+  $('hint').textContent = s.remote ? '발행하면 main의 index.html이 변경됩니다.' : '이 파일은 웹에 발행되지 않습니다.';
+  $('save').textContent = s.remote ? 'GitHub 발행' : '파일 내려받기';
+  message(); sync(); window.scrollTo(0,0);
+}
+function reset() {
+  controller?.abort(); controller = null; busy = false;
+  if (session?.remote) session.token = '';
+  session = null;
+  $('key').value = $('file').value = '';
+  $('fields').replaceChildren(); $('source').textContent = '';
+  $('editor').hidden = true; $('start').hidden = false;
+  message(); sync();
+}
+$('exit').onclick = () => { if (!busy && (!changed || confirm('저장하지 않은 변경 사항을 버리고 편집을 종료할까요?'))) reset(); };
+window.addEventListener('beforeunload', event => {
+  if (changed) { event.preventDefault(); event.returnValue = ''; }
+});
+window.addEventListener('pagehide', reset);
+$('pick').onclick = () => $('file').click();
+$('file').onchange = () => {
+  const file = $('file').files[0]; $('file').value = '';
+  if (!file || session) return;
+  $('key').value = '';
+  run(async signal => {
+    check(file.name.toLowerCase() === fileName, '홈페이지 폴더의 index.html을 선택하세요.');
+    message('파일을 불러오는 중입니다…');
+    const bytes = await file.arrayBuffer();
+    if (!signal.aborted) begin({...readSource(bytes),remote:false});
+  });
+};
+function download(s) {
+  check(!s.remote, '로컬 파일만 내려받을 수 있습니다.');
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([output(s)], {type:'application/octet-stream'}));
+  link.href = url; link.download = fileName;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  s.original = JSON.stringify(s.data);
+  message('index.html 다운로드를 요청했습니다. 저장된 파일을 확인하세요.');
+}
+
+// GitHub 연결은 HTTPS 관리자에서 직접 불러온 원본에만 사용합니다.
+function isSha(value) { return typeof value === 'string' && /^[0-9a-f]{40}$/.test(value); }
+function toBase64(bytes) {
+  let raw = '';
+  for (let i=0; i<bytes.length; i+=16384) raw += String.fromCharCode(...bytes.subarray(i,i+16384));
+  return btoa(raw);
+}
+async function api(path, token, signal, payload) {
+  check(web && /^github_pat_[a-zA-Z0-9_]+$/.test(token), 'HTTPS에서 fine-grained 토큰을 입력하세요.');
+  const headers = {Authorization:'Bearer '+token, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'};
+  if (payload) headers['Content-Type'] = 'application/json';
+  const timeout = AbortSignal.timeout(45000);
+  try {
+    const response = await fetch('https://api.github.com'+path, {
+      method:payload ? 'PUT' : 'GET', headers, body:payload ? JSON.stringify(payload) : undefined,
+      credentials:'omit', redirect:'error', cache:'no-store', referrerPolicy:'no-referrer', signal:AbortSignal.any([signal, timeout])
+    });
+    const code = response.status;
+    check(code !== 401, '토큰이 잘못되었거나 만료되었습니다.');
+    check(code !== 403 && code !== 404, '저장소, main/index.html, 토큰 권한 및 API 사용 한도를 확인하세요.');
+    check(code !== 409 && code !== 422, '원본 충돌 또는 브랜치 규칙으로 발행하지 못했습니다. 최신 원본과 저장소 설정을 확인하세요.');
+    check(response.ok, `GitHub 요청 오류 (${code}). 저장소 상태를 확인하세요.`);
+    return await response.json();
+  } catch (err) {
+    if (err instanceof EditorError) throw err;
+    throw new EditorError(payload ? '발행 결과를 확인할 수 없습니다. 다시 시도하기 전에 GitHub 원본을 확인하세요.' : 'GitHub에 연결하지 못했습니다. 네트워크와 브라우저를 확인하세요.');
+  }
+}
+async function getRemote(token, signal) {
+  const user = await api('/user', token, signal);
+  check(Number.isInteger(user.id) && user.login, '인증된 GitHub 계정을 확인할 수 없습니다.');
+  const info = await api(base, token, signal);
+  check(info.full_name === repo && info.permissions?.push === true && !info.archived && !info.disabled, '대상 저장소의 push 권한을 확인하지 못했습니다.');
+  const file = await api(endpoint+'?ref='+branch, token, signal);
+  check(file.type === 'file' && file.path === fileName && isSha(file.sha), 'main/index.html의 원본 SHA를 확인할 수 없습니다.');
+  return {user,file};
+}
+$('connect').onclick = () => {
+  if (!web || session || busy) return;
+  const token = $('key').value.trim(); $('key').value = '';
+  run(async signal => {
+    message('계정, 저장소 권한과 원본을 확인하는 중입니다…');
+    const {user,file} = await getRemote(token, signal);
+    check(file.encoding === 'base64' && typeof file.content === 'string', '1MB 이하의 홈페이지 원본이 필요합니다.');
+    const bytes = Uint8Array.from(atob(file.content), c => c.charCodeAt(0));
+    if (!signal.aborted) begin({...readSource(bytes),remote:true,user:{id:user.id,login:user.login},token,sha:file.sha});
+  });
+};
+async function publish(s, signal) {
+  check(web && s === session && s.remote && isSha(s.sha) && changed, '저장소 원본과 변경 사항을 먼저 확인하세요.');
+  const content = encoder.encode(output(s));
+  check(content.length <= 1048576, '1MB를 넘으면 다시 읽을 수 없습니다. 내용을 줄여 주세요.');
+  if (!confirm(`@${s.user.login} 계정으로 발행할까요?\n\n${repo}\n${branch} / ${fileName}\n원본 SHA: ${s.sha}\n\n저장소의 홈페이지 파일이 변경됩니다.`)) return;
+  const {user,file} = await getRemote(s.token,signal);
+  check(!signal.aborted && s === session && user.id === s.user.id && file.sha === s.sha, '계정 또는 원본이 달라 발행을 중단했습니다. 편집 내용을 별도로 복사한 뒤 최신 원본을 다시 불러오세요.');
+  const result = await api(endpoint,s.token,signal,{
+    branch, sha:s.sha, content:toBase64(content), message:'홈페이지 콘텐츠 수정'
+  });
+  if (signal.aborted) return;
+  check(result.content?.path === fileName && isSha(result.content.sha) && isSha(result.commit?.sha), '발행 결과가 불확실합니다. GitHub에서 원본을 확인하세요.');
+  s.sha = result.content.sha; s.original = JSON.stringify(s.data);
+  message(`GitHub main/index.html 발행 완료 · 커밋 ${result.commit.sha.slice(0,10)}`);
+}
+$('save').onclick = () => {
+  if (!session || busy) return;
+  const s = session;
+  run(signal => s.remote ? publish(s,signal) : download(s));
+};
+</script>
+</body>
+</html>
